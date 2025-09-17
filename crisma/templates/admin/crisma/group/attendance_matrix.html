@@ -1,0 +1,114 @@
+{% extends "admin/base_site.html" %}
+{% load tz %}
+
+{% block content %}
+<div class="container" style="max-width: 100%;">
+
+  <h1 style="margin-bottom: 12px;">{{ title }}</h1>
+
+  <!-- Filtros de intervalo -->
+  <form method="get" style="margin-bottom: 12px; display:flex; gap:8px; align-items:center;">
+    <label>Início: <input type="date" name="start" value="{{ start_str }}" /></label>
+    <label>Fim: <input type="date" name="end" value="{{ end_str }}" /></label>
+    <button type="submit" class="button">Aplicar</button>
+    <a href="." class="button" style="margin-left:8px;">Limpar</a>
+  </form>
+
+  <div class="matriz-wrapper">
+    <table class="matriz">
+      <thead>
+        <tr>
+          <th class="sticky-col head-name">Crismando</th>
+          {% for d in dates %}
+            <th class="head-date">{{ d|date:"d/m (D)" }}</th>
+          {% endfor %}
+          <th class="head-sum">P</th>
+          <th class="head-sum">FJ</th>
+          <th class="head-sum">F</th>
+          <th class="head-alert">ALERTA</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <th class="sticky-col name">{{ r.name }}</th>
+          {% for m in r.marks %}
+            {% if m == "P" %}
+              <td class="mark mark-p">P</td>
+            {% elif m == "F" %}
+              <td class="mark mark-f">F</td>
+            {% elif m == "FJ" %}
+              <td class="mark mark-fj">FJ</td>
+            {% else %}
+              <td class="mark mark-empty"></td>
+            {% endif %}
+          {% endfor %}
+          <td class="sum sum-p">{{ r.countP }}</td>
+          <td class="sum sum-fj">{{ r.countFJ }}</td>
+          <td class="sum sum-f">{{ r.countF }}</td>
+          {% if r.alerta == "OK" %}
+            <td class="alert ok">OK</td>
+          {% else %}
+            <td class="alert warn">ENTRAR EM CONTATO</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<style>
+/* container com scroll horizontal quando precisar */
+.matriz-wrapper {
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: white;
+}
+
+/* tabela base */
+.matriz {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-size: 13px;
+}
+.matriz th, .matriz td {
+  padding: 6px 8px;
+  text-align: center;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+.matriz th:first-child, .matriz td:first-child { border-left: 1px solid #e5e7eb; }
+.matriz thead th { position: sticky; top: 0; z-index: 2; background: #f8fafc; }
+.sticky-col { position: sticky; left: 0; z-index: 3; background: #fff; }
+
+/* colunas específicas */
+.head-name { min-width: 260px; text-align: left; }
+.name { text-align: left; font-weight: 600; }
+.head-date { min-width: 88px; }
+.head-sum { min-width: 44px; }
+.head-alert { min-width: 160px; }
+
+/* marcações */
+.mark { font-weight: 600; color: #111827; }
+.mark-p { background: #34d399; color: #064e3b; }   /* verde */
+.mark-f { background: #fca5a5; color: #7f1d1d; }   /* vermelho claro */
+.mark-fj { background: #fde68a; color: #78350f; }  /* amarelo */
+.mark-empty { background: #f3f4f6; color: #6b7280; }
+
+/* somatórios */
+.sum { font-weight: 700; }
+.sum-p { background: #d1fae5; color: #065f46; }
+.sum-fj { background: #fef9c3; color: #854d0e; }
+.sum-f { background: #fee2e2; color: #7f1d1d; }
+
+/* alerta */
+.alert.ok { background: #dcfce7; color: #166534; font-weight: 700; }
+.alert.warn { background: #fde68a; color: #78350f; font-weight: 700; }
+</style>
+{% endblock %}
